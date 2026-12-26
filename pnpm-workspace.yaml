@@ -2,17 +2,19 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
+# pnpm 12 使用 allowBuilds 统一替代 ignoredBuiltDependencies / onlyBuiltDependencies。
+# @ffmpeg-installer/* 的 Unix 平台包带 postinstall（chmod u+x ffmpeg），显式标为 false
+# 避免 pnpm 12 因未审批构建脚本报错（ERR_PNPM_IGNORED_BUILDS）。
 allowBuilds:
   esbuild: true
-
-# @ffmpeg-installer/* 的二进制走 optionalDependencies 分发、无 postinstall（见
-# apps/server/src/ffmpeg.ts）。显式声明「无需构建脚本」，否则 pnpm 12 会把被忽略的
-# 构建脚本当错误（ERR_PNPM_IGNORED_BUILDS）中断安装。
-ignoredBuiltDependencies:
-  - '@ffmpeg-installer/linux-x64'
-  - '@ffmpeg-installer/win32-x64'
-  - '@ffmpeg-installer/darwin-x64'
-  - '@ffmpeg-installer/darwin-arm64'
+  '@ffmpeg-installer/linux-x64': false
+  '@ffmpeg-installer/linux-arm64': false
+  '@ffmpeg-installer/linux-arm': false
+  '@ffmpeg-installer/linux-ia32': false
+  '@ffmpeg-installer/win32-x64': false
+  '@ffmpeg-installer/win32-ia32': false
+  '@ffmpeg-installer/darwin-x64': false
+  '@ffmpeg-installer/darwin-arm64': false
 
 minimumReleaseAgeExclude:
   - '@types/node@26.6.4'
