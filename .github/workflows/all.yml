@@ -59,16 +59,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      # 依赖用 pnpm（版本与 lockfile 的 specifier 一致），vp 只用 npm 全局包跑 fmt/lint/test。
-      # 走过弯路：vp 的安装脚本与 supply-chain 校验在 CI 冷启动时不可靠。
+      # 依赖用 pnpm（版本与 lockfile 的 specifier 一致），vp 直接走 lockfile 锁定的 devDependencies。
+      # 走过弯路：vp 的安装脚本与 supply-chain 校验在 CI 冷启动时不可靠，且 vite-plus 包的可执行名是 vp 而非 vite-plus。
       - uses: pnpm/action-setup@v4
         with: { version: 12.8.1 }
-      - name: Install vp
-        run: npm install -g vite-plus
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - run: npx --yes vite-plus check
-      - run: npx --yes vite-plus test run
+      - run: pnpm exec vp check
+      - run: pnpm exec vp test run
       - name: Build server
         run: pnpm --filter @pterosaur/server build
       - name: Build web
