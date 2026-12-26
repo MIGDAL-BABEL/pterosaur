@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ReadableStream as NodeWebReadableStream } from 'node:stream/web'
 import type { Track } from '@pterosaur/shared/types'
 import type { RipEvent } from '@pterosaur/shared/rip'
@@ -141,6 +141,10 @@ const waitDone = () =>
 /** 等待引擎回到空闲：任务终态与 `job` 释放之间有一小段异步窗口，新请求否则会 409。 */
 const waitIdle = () =>
   vi.waitFor(() => expect(rip.jobId()).toBeNull(), { timeout: 8000 })
+
+beforeEach(() => {
+  vi.stubGlobal('process', { ...process, platform: 'win32' })
+})
 
 afterEach(() => {
   vi.unstubAllEnvs()
